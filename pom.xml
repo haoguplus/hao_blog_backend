@@ -122,7 +122,6 @@
                 <version>${spring-boot.version}</version>
                 <configuration>
                     <mainClass>com.hao.hao_blog_backend.HaoBlogBackendApplication</mainClass>
-                    <skip>true</skip>
                     <!-- 修复SpringBoot打包绝对路径问题 -->
                     <requiresUnpack>
                         <dependency>

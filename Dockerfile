@@ -1,5 +1,5 @@
 # 基础镜像 JDK 21 + Maven 3.8 的基础镜像（alpine 轻量版）
-FROM maven:3.8-eclipse-temurin-21-alpine as builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine
 
 # 工作目录
 WORKDIR /app

@@ -88,7 +88,8 @@ public class PostcommentsServiceImpl extends ServiceImpl<PostcommentsMapper, Pos
         Long postId = postCommentQueryRequest.getPostId();
         QueryWrapper<Postcomments> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq(ObjectUtil.isNotNull(postId),"postId",postId);
-        queryWrapper.orderBy(StrUtil.isNotEmpty(sortField),sortOrder.equals("descend"),sortField);
+//        queryWrapper.orderBy(StrUtil.isNotEmpty(sortField),sortOrder.equals("descend"),sortField);
+        queryWrapper.orderByAsc("createdAt");
         return queryWrapper;
     }
 

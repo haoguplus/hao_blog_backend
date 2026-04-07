@@ -226,11 +226,21 @@ public class BlogCommentServiceImpl extends ServiceImpl<BlogCommentMapper, BlogC
                 .collect(Collectors.toSet());
 
         // 2. 批量查询并转成 ID -> User 映射（唯一映射，不用List）
-        Map<Long, User> userMap = userService.listByIds(userIds).stream()
-                .collect(Collectors.toMap(User::getId, Function.identity()));
 
-        Map<Long, User> replyUserMap = userService.listByIds(replyIds).stream()
-                .collect(Collectors.toMap(User::getId, Function.identity()));
+        Map<Long, User> userMap;
+        if(CollUtil.isNotEmpty(userIds)) {
+            userMap =  userService.listByIds(userIds).stream()
+                    .collect(Collectors.toMap(User::getId, Function.identity()));
+        }else{
+            userMap = new HashMap<>();
+        }
+        Map<Long, User> replyUserMap;
+        if(CollUtil.isNotEmpty(replyIds)) {
+            replyUserMap = userService.listByIds(replyIds).stream()
+                    .collect(Collectors.toMap(User::getId, Function.identity()));
+        }else{
+            replyUserMap = new HashMap<>();
+        }
 
         // 3. 赋值用户信息
         commentVoList.forEach(commentVo -> {
