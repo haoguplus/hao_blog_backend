@@ -104,6 +104,18 @@
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
+            <!-- Maven 测试插件，修复绝对路径报错 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version> <!-- 升级到最新稳定版 -->
+                <configuration>
+                    <!-- 核心修复：关闭Java类路径绝对路径检查 -->
+                    <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+                    <!-- 额外修复：禁止插件生成绝对路径classpath -->
+                    <useSystemClassLoader>false</useSystemClassLoader>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -111,6 +123,14 @@
                 <configuration>
                     <mainClass>com.hao.hao_blog_backend.HaoBlogBackendApplication</mainClass>
                     <skip>true</skip>
+                    <!-- 修复SpringBoot打包绝对路径问题 -->
+                    <requiresUnpack>
+                        <dependency>
+                            <groupId>org.apache.maven.surefire</groupId>
+                            <artifactId>surefire-booter</artifactId>
+                        </dependency>
+                    </requiresUnpack>
+
                 </configuration>
                 <executions>
                     <execution>
