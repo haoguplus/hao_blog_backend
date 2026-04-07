@@ -1,0 +1,43 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api  # ??????/api
+spring:
+  application:
+    name: hao_blog_backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/hao_blog
+    username: root
+    password: 123456
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+avatar:
+  upload:
+    path: D:/data/avatar/
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    # ??????????
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete # ????????????
+      logic-delete-value: 1 # ?????????? 1?
+      logic-not-delete-value: 0 # ?????????? 0?
+
+# springdoc-openapi????
+springdoc:
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.hao.hao_blog_backend.controller
+ #knife4j???????????????
+#knife4j:
+#  enable: true
+#  setting:
+#    language: zh_cn
+
