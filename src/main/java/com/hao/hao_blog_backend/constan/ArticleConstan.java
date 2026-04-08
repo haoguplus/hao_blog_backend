@@ -11,7 +11,8 @@ public interface ArticleConstan {
           new CategoriesVo(1,"前后端"),
           new CategoriesVo(2,"AI学习"),
           new CategoriesVo(3,"算法基础"),
-          new CategoriesVo(4,"生活")
+          new CategoriesVo(4,"生活分享"),
+          new CategoriesVo(5,"学习记录")
     );
 
     List<TagsVo> TAGS = List.of(
