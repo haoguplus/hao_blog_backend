@@ -10,10 +10,7 @@ import com.hao.hao_blog_backend.execption.ErrorCode;
 import com.hao.hao_blog_backend.execption.ThrowUtils;
 
 import com.hao.hao_blog_backend.model.domain.User;
-import com.hao.hao_blog_backend.model.dto.user.UserLoginRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserQueryRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserRegisterRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserUpdateRequest;
+import com.hao.hao_blog_backend.model.dto.user.*;
 import com.hao.hao_blog_backend.model.dto.vo.LoginUserVo;
 
 import com.hao.hao_blog_backend.response.BaseResponse;
@@ -35,17 +32,17 @@ public class UserController {
     @Resource
     private UserService userService;
 
-    /**
-     * 注册
-     * @param userRegisterRequest
-     * @return
-     */
-    @PostMapping("/regist")
-    public BaseResponse<Long> regist(@RequestBody UserRegisterRequest userRegisterRequest) {
-        ThrowUtils.ThrowIf(userRegisterRequest == null, ErrorCode.PARAMS_ERROR);
-        Long regist = userService.regist(userRegisterRequest);
-        return ResultUtils.success(regist);
-    }
+//    /**
+//     * 注册
+//     * @param userRegisterRequest
+//     * @return
+//     */
+//    @PostMapping("/regist")
+//    public BaseResponse<Long> regist(@RequestBody UserRegisterRequest userRegisterRequest) {
+//        ThrowUtils.ThrowIf(userRegisterRequest == null, ErrorCode.PARAMS_ERROR);
+//        Long regist = userService.regist(userRegisterRequest);
+//        return ResultUtils.success(regist);
+//    }
 
     /**
      * 登录
@@ -58,6 +55,13 @@ public class UserController {
         ThrowUtils.ThrowIf(userLoginRequest == null, ErrorCode.PARAMS_ERROR);
         LoginUserVo login = userService.login(request,userLoginRequest);
         return ResultUtils.success(login);
+    }
+
+    @PostMapping("writePassword")
+    public BaseResponse<Boolean> writePassword(HttpServletRequest request,@RequestBody UserRegisterRequest userRegisterRequest) {
+        ThrowUtils.ThrowIf(userRegisterRequest == null, ErrorCode.PARAMS_ERROR);
+        Boolean b = userService.writePassword(request, userRegisterRequest);
+        return ResultUtils.success(b);
     }
 
     /**
@@ -125,6 +129,29 @@ public class UserController {
     }
 
     /**
+     * 发送验证码
+     * @param userPhoneRequest
+     * @return
+     */
+    @PostMapping("/sendSms")
+    public BaseResponse<Boolean> sendSms(@RequestBody UserPhoneRequest userPhoneRequest){
+        Boolean b = userService.sendSMS(userPhoneRequest);
+        return ResultUtils.success(b);
+    }
+
+//    /**
+//     * 验证测试接口
+//     * @param phone
+//     * @param code
+//     * @return
+//     */
+//    @PostMapping("/validSms")
+//    public BaseResponse<Boolean> validSms(String phone,String code){
+//        Boolean b = userService.validSms(phone,code);
+//        return ResultUtils.success(b);
+//    }
+
+    /**
      * 添加用户
      * @param userRegisterRequest
      * @return
@@ -190,5 +217,7 @@ public class UserController {
         Boolean b = userService.deleteUserById(id);
         return ResultUtils.success(b);
     }
+
+
 
 }

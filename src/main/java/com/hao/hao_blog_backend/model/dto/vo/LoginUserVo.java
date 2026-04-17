@@ -46,11 +46,21 @@ public class LoginUserVo {
      * 分享码
      */
     private String shareCode;
+    /**
+     * 手机号
+     */
+    private String phone;
+
 
     /**
      * 邀请用户 id
      */
     private Long inviteUser;
+
+    /**
+     * 是否首次登录
+     */
+    private boolean isInit;
 
     /**
      * 编辑时间

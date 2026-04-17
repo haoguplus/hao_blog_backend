@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.Date;
 
 /**
@@ -14,7 +15,9 @@ import java.util.Date;
  */
 @TableName(value ="user")
 @Data
-public class User {
+public class User implements Serializable {
+    // 固定序列化版本号 → 以后改类也不会报错
+    private static final long serialVersionUID = 1L;
     /**
      * id
      */
@@ -60,6 +63,11 @@ public class User {
      * 邀请用户 id
      */
     private Long inviteUser;
+
+    /**
+     * 手机号
+     */
+    private String phone;
 
     /**
      * 编辑时间

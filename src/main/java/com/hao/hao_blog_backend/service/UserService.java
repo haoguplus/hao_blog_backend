@@ -3,10 +3,7 @@ package com.hao.hao_blog_backend.service;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hao.hao_blog_backend.model.domain.User;
-import com.hao.hao_blog_backend.model.dto.user.UserLoginRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserQueryRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserRegisterRequest;
-import com.hao.hao_blog_backend.model.dto.user.UserUpdateRequest;
+import com.hao.hao_blog_backend.model.dto.user.*;
 import com.hao.hao_blog_backend.model.dto.vo.LoginUserVo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.multipart.MultipartFile;
@@ -95,5 +92,23 @@ public interface UserService extends IService<User> {
 
     Boolean deleteUserById(Long id);
 
+    /**
+     * 发送验证码
+     * @param userPhoneRequest
+     * @return
+     */
+    Boolean sendSMS(UserPhoneRequest userPhoneRequest);
+
+    /**
+     * 验证验证码是否有效
+     * @param phone
+     * @param code
+     * @return
+     */
+    Boolean validSms(String phone,String code);
+    /**
+     * 首次登录写入密码
+     */
+    Boolean writePassword(HttpServletRequest request,UserRegisterRequest userRegisterRequest);
 
 }
