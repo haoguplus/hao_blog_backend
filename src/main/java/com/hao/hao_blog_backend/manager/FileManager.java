@@ -6,6 +6,7 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.hao.hao_blog_backend.config.CosClientConfig;
+import com.hao.hao_blog_backend.constan.PostsConstant;
 import com.hao.hao_blog_backend.execption.BusinessException;
 import com.hao.hao_blog_backend.execption.ErrorCode;
 import com.hao.hao_blog_backend.execption.ThrowUtils;
@@ -24,24 +25,25 @@ import java.util.List;
 
 @Service
 @Slf4j
-public class FileManager {  
-  
+public class FileManager {
+
     @Resource
     private CosClientConfig cosClientConfig;
-  
-    @Resource  
+
+    @Resource
     private CosManager cosManager;
 
+    final List<String> ALLOW_IMAGE_FORMAT_LIST = Arrays.asList("jpeg", "jpg", "png", "webp");
+    final List<String> ALLOW_VIDEO_FORMAT_LIST = Arrays.asList("mp4", "webm", "ogg", "mov", "m4v");
+
     /**
-     * 上传图片
+     * 公共上传方法
      *
-     * @param multipartFile    文件
-     * @param uploadPathPrefix 上传路径前缀
+     * @param multipartFile
+     * @param uploadPathPrefix
      * @return
      */
-    public UploadPictureResult uploadPicture(MultipartFile multipartFile, String uploadPathPrefix) {
-        // 校验图片
-        validPicture(multipartFile);
+    public UploadPictureResult publicUpload(MultipartFile multipartFile, String uploadPathPrefix) {
         // 图片上传地址
         String uuid = RandomUtil.randomString(16);
         String originFilename = multipartFile.getOriginalFilename();
@@ -53,7 +55,7 @@ public class FileManager {
             // 创建临时文件
             file = File.createTempFile(uploadPath, null);
             multipartFile.transferTo(file);
-            // 上传图片
+            // 上传文件
             PutObjectResult putObjectResult = cosManager.putPictureObject(uploadPath, file);
             ImageInfo imageInfo = putObjectResult.getCiUploadResult().getOriginalInfo().getImageInfo();
             // 封装返回结果
@@ -77,28 +79,109 @@ public class FileManager {
         }
     }
 
+    /**
+     * 上传图片
+     *
+     * @param multipartFile    文件
+     * @param uploadPathPrefix 上传路径前缀
+     * @return
+     */
+    public UploadPictureResult uploadPicture(MultipartFile multipartFile, String uploadPathPrefix) {
+        // 校验图片
+        validPicture(multipartFile, null);
+        return publicUpload(multipartFile, uploadPathPrefix);
+    }
 
-
-
+    /**
+     * 上传图片
+     *
+     * @param multipartFile    文件
+     * @param uploadPathPrefix 上传路径前缀
+     * @return
+     */
+    public UploadPictureResult uploadPicture(MultipartFile multipartFile, String uploadPathPrefix, Integer sourceType) {
+        // 校验图片
+        validPicture(multipartFile, sourceType);
+        // 图片上传地址
+        String fileType = getFileType(multipartFile);
+        if(fileType.equals(PostsConstant.IMAGE_NAME))
+            return publicUpload(multipartFile, uploadPathPrefix);
+        else{
+            String uuid = RandomUtil.randomString(16);
+            String originFilename = multipartFile.getOriginalFilename();
+            String uploadFilename = String.format("%s_%s.%s", DateUtil.formatDate(new Date()), uuid,
+                    FileUtil.getSuffix(originFilename));
+            String uploadPath = String.format("/%s/%s", uploadPathPrefix, uploadFilename);
+            File file = null;
+            try {
+                // 创建临时文件
+                file = File.createTempFile(uploadPath, null);
+                multipartFile.transferTo(file);
+                // 上传文件
+                cosManager.putObject(uploadPath, file);
+                // 封装返回结果
+                UploadPictureResult uploadPictureResult = new UploadPictureResult();
+                int picWidth = 0;
+                int picHeight = 0;
+                double picScale = 0;
+                uploadPictureResult.setPicName(FileUtil.mainName(originFilename));
+                uploadPictureResult.setPicWidth(picWidth);
+                uploadPictureResult.setPicHeight(picHeight);
+                uploadPictureResult.setPicScale(picScale);
+                uploadPictureResult.setPicFormat(FileUtil.getSuffix(originFilename));
+                uploadPictureResult.setPicSize(FileUtil.size(file));
+                uploadPictureResult.setUrl(uploadPath);
+                return uploadPictureResult;
+            } catch (Exception e) {
+                log.error("图片上传到对象存储失败", e);
+                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "上传失败");
+            } finally {
+                this.deleteTempFile(file);
+            }
+        }
+    }
 
 
     /**
      * 校验文件
      *
      * @param multipartFile multipart 文件
+     * @param sourceType    1 只能图片 2 说说图片加视频 3.。。
      */
-    public void validPicture(MultipartFile multipartFile) {
+    public void validPicture(MultipartFile multipartFile, Integer sourceType) {
         ThrowUtils.ThrowIf(multipartFile == null, ErrorCode.PARAMS_ERROR, "文件不能为空");
-        // 1. 校验文件大小
-        long fileSize = multipartFile.getSize();
-        final long ONE_M = 1024 * 1024L;
-        ThrowUtils.ThrowIf(fileSize > 2 * ONE_M, ErrorCode.PARAMS_ERROR, "文件大小不能超过 2M");
-        // 2. 校验文件后缀
         String fileSuffix = FileUtil.getSuffix(multipartFile.getOriginalFilename());
-        // 允许上传的文件后缀
-        final List<String> ALLOW_FORMAT_LIST = Arrays.asList("jpeg", "jpg", "png", "webp");
-        ThrowUtils.ThrowIf(!ALLOW_FORMAT_LIST.contains(fileSuffix), ErrorCode.PARAMS_ERROR, "文件类型错误");
+        final long ONE_M = 1024 * 1024L;
+        long fileSize = multipartFile.getSize();
+        if (sourceType == null) {
+            // 1. 校验文件大小
+            ThrowUtils.ThrowIf(fileSize > 2 * ONE_M, ErrorCode.PARAMS_ERROR, "文件大小不能超过 2M");
+            // 2. 校验文件后缀
+            // 允许上传的文件后缀
+            ThrowUtils.ThrowIf(!ALLOW_IMAGE_FORMAT_LIST.contains(fileSuffix), ErrorCode.PARAMS_ERROR, "文件类型错误");
+        } else if (sourceType == 2) {
+
+            ThrowUtils.ThrowIf(!ALLOW_IMAGE_FORMAT_LIST.contains(fileSuffix)
+                            && !ALLOW_VIDEO_FORMAT_LIST.contains(fileSuffix),
+                    ErrorCode.PARAMS_ERROR, "文件类型错误");
+            //检验类型
+            int maxSize = ALLOW_IMAGE_FORMAT_LIST.contains(fileSuffix) ? PostsConstant.IMAGE_MAX_SIZE : PostsConstant.VIDEO_MAX_SIZE;
+            ThrowUtils.ThrowIf(fileSize > maxSize * ONE_M, ErrorCode.PARAMS_ERROR, "图片不能超过2M,视频不能超过50M");
+        } else {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "上传失败");
+        }
     }
+
+    public String getFileType(MultipartFile multipartFile){
+        ThrowUtils.ThrowIf(multipartFile == null, ErrorCode.PARAMS_ERROR, "文件不能为空");
+        String fileSuffix = FileUtil.getSuffix(multipartFile.getOriginalFilename());
+        if(ALLOW_IMAGE_FORMAT_LIST.contains(fileSuffix))
+            return PostsConstant.IMAGE_NAME;
+        else if(ALLOW_VIDEO_FORMAT_LIST.contains(fileSuffix))
+            return PostsConstant.VIDEO_NAME;
+        return null;
+    }
+
 
     /**
      * 删除临时文件

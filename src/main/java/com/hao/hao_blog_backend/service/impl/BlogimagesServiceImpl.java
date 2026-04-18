@@ -35,21 +35,8 @@ public class BlogimagesServiceImpl extends ServiceImpl<BlogimagesMapper, Blogima
         //查找用户
         User user = (User)request.getSession().getAttribute(UserConstan.USER_LOGIN_STATE);
         ThrowUtils.ThrowIf(user == null, ErrorCode.NOT_L0GIN_ERROR);
-
         UploadPictureResult uploadPictureResult = fileManager.uploadPicture(multipartFile, String.format("%s/%s/%s", "public", "person", user.getId()));
-        Blogimages blogimages = new Blogimages();
-        blogimages.setImageName(multipartFile.getOriginalFilename());
-        blogimages.setSaveName(uploadPictureResult.getPicName());
-        blogimages.setFilePath(uploadPictureResult.getUrl());
-        blogimages.setFileSize(uploadPictureResult.getPicSize());
-        blogimages.setFileExt(FileUtil.getSuffix(multipartFile.getOriginalFilename()));
-        blogimages.setWidth(uploadPictureResult.getPicWidth());
-        blogimages.setHeight(uploadPictureResult.getPicHeight());
-        if(ObjectUtil.isNotNull(sourceType))blogimages.setSourceType(sourceType);
-        blogimages.setSourceId(user.getId());
-        boolean b = this.saveOrUpdate(blogimages);
-        ThrowUtils.ThrowIf(!b, ErrorCode.OPERATION_ERROR,"图像上传失败");
-        return blogimages;
+        return saveFile(multipartFile,sourceType,uploadPictureResult,user);
     }
 
     @Override
@@ -57,7 +44,19 @@ public class BlogimagesServiceImpl extends ServiceImpl<BlogimagesMapper, Blogima
         //查找用户
         User user = (User)request.getSession().getAttribute(UserConstan.USER_LOGIN_STATE);
         ThrowUtils.ThrowIf(user == null, ErrorCode.NOT_L0GIN_ERROR);
-        UploadPictureResult uploadPictureResult = fileManager.uploadPicture(multipartFile, String.format("%s/%s/%s", "public", prefix, user.getId()));
+        String filePath = String.format("%s/%s/%s", "public", prefix, user.getId());
+        UploadPictureResult uploadPictureResult;
+        if(sourceType == 4)
+            uploadPictureResult= fileManager.uploadPicture(multipartFile, filePath,2);
+        else{
+            uploadPictureResult= fileManager.uploadPicture(multipartFile, filePath);
+        }
+        return saveFile(multipartFile,sourceType,uploadPictureResult,user);
+    }
+
+    public Blogimages saveFile(MultipartFile multipartFile,Integer sourceType,UploadPictureResult uploadPictureResult,User user) {
+        if(uploadPictureResult == null)
+            return null;
         Blogimages blogimages = new Blogimages();
         blogimages.setImageName(multipartFile.getOriginalFilename());
         blogimages.setSaveName(uploadPictureResult.getPicName());
@@ -69,7 +68,7 @@ public class BlogimagesServiceImpl extends ServiceImpl<BlogimagesMapper, Blogima
         if(ObjectUtil.isNotNull(sourceType))blogimages.setSourceType(sourceType);
         blogimages.setSourceId(user.getId());
         boolean b = this.saveOrUpdate(blogimages);
-        ThrowUtils.ThrowIf(!b, ErrorCode.OPERATION_ERROR,"图像上传失败");
+        ThrowUtils.ThrowIf(!b, ErrorCode.OPERATION_ERROR,"媒体上传失败");
         return blogimages;
     }
 }
