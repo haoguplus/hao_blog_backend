@@ -240,6 +240,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public LoginUserVo updateUser(HttpServletRequest request, UserUpdateRequest userUpdateRequest) {
         User user = (User)request.getSession().getAttribute(UserConstan.USER_LOGIN_STATE);
         ThrowUtils.ThrowIf(user == null,ErrorCode.NOT_L0GIN_ERROR);
+        user = this.getById(user.getId());
+        ThrowUtils.ThrowIf(user == null,ErrorCode.NOT_L0GIN_ERROR);
         ThrowUtils.ThrowIf(
                 !Objects.equals(user.getId(), userUpdateRequest.getId()) &&
                         !Objects.equals(user.getUserRole(), UserConstan.ADMIN_ROLE)
