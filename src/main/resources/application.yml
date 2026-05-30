@@ -1,7 +1,10 @@
 server:
   port: 8080
   servlet:
-    context-path: /api  # ??????/api
+    context-path: /api
+    session:
+      cookie:
+        max-age: 604800
 spring:
   application:
     name: hao_blog_backend
